@@ -1,0 +1,15 @@
+{
+  "name": "go-manjono",
+  "version": "1.5.0",
+  "description": "An undersea Go Manjono card game against three computer players.",
+  "type": "module",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

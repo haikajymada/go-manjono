@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Go Manjono</title>
+<meta name="description" content="Play Go Manjono against an octopus, a turtle and a crab.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/jpeg" href="images/cards/red-2.jpg">
+</head>
+<body>
+<img id="sea" src="images/sea.jpg" alt="">
+
+<div id="game">
+ <header><h1>Go Manjono</h1>
+  <button id="bPause">Pause</button><button id="bRules">Rules</button><button id="bCards">Cards</button><button id="bMoves">Moves</button><button id="bVoice" aria-pressed="false">Voice off</button><button id="bNew">New game</button></header>
+ <section id="foes" aria-label="Computer players"></section>
+ <section id="stage"><div id="say" aria-live="polite"></div>
+  <button id="pile" disabled><span class="deck"></span><span id="left"></span></button></section>
+ <section id="you" aria-label="Your cards"><div><div class="bar"><h2>Your hand</h2><span id="turn"></span><span id="mysets"></span></div><div id="hand"></div></div></section>
+</div>
+
+<dialog id="dPause"><h2>Game paused</h2><p>Everything waits until you come back, even if you close this page.</p><form method="dialog"><button class="go">Resume</button></form></dialog>
+<dialog id="dRules"><h2>How to play</h2>
+ <ul>
+ <li><b>Goal:</b> win the most sets of four cards with the same number.</li>
+ <li><b>Deal:</b> everyone gets 5 cards. The other 20 make the draw pile. The player to the dealer's left starts.</li>
+ <li><b>Turns:</b> play goes clockwise: you, Octavia, Shelly, Pinch, then you again. Each player asks only one question per turn.</li>
+ <li><b>Ask:</b> pick a number you already hold and ask the next player clockwise for it. You ask Octavia, and Pinch asks you. If they have any, they must hand over all of them. Then the next player plays.</li>
+ <li><b>Go Fish:</b> if they have none, the asker draws the top card and keeps it. If it is the number asked for, they show it to everyone and draw one more card, again and again while they keep fishing that number. Then the next player plays.</li>
+ <li><b>Sets:</b> four of a number go face down on the table at once.</li>
+ <li><b>Out of cards:</b> draw one new card. If the draw pile is empty, you are out, and turns and questions skip you.</li>
+ <li><b>Empty pile:</b> nobody draws after "Go Fish!", and play goes on. If a whole round passes and no card moves, everyone asks one player further along until someone gets a card.</li>
+ <li><b>End:</b> the game stops when all ten sets are made. Most sets wins, and ties share the win.</li>
+ </ul><p>The computer players only use what everyone at the table has heard. They never look at your cards, and they sometimes forget.</p>
+ <form method="dialog"><button class="go">Back to the game</button></form></dialog>
+<dialog id="dCards"><h2>The 40 cards</h2>
+ <p>Ten sea animals in four colors. All four colors make a set.</p>
+ <div id="colors" aria-live="polite"></div>
+ <p id="hint">Tap an animal to see its four colors.</p>
+ <div id="kinds"></div>
+ <form method="dialog"><button class="go">Back to the game</button></form></dialog>
+<dialog id="dMoves"><h2>Moves so far</h2><ol id="moves" reversed></ol><form method="dialog"><button class="go">Back to the game</button></form></dialog>
+<dialog id="dNew"><h2>Start a new game?</h2><p>The game you are playing will be lost.</p><form method="dialog" class="acts"><button class="go" value="yes">New game</button><button class="go soft">Keep playing</button></form></dialog>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
