@@ -25,9 +25,9 @@
 <dialog id="dRules"><h2>How to play</h2>
  <ul>
  <li><b>Goal:</b> win the most sets of four cards with the same number.</li>
- <li><b>Deal:</b> everyone gets 5 cards. The other 20 make the draw pile. The player to the dealer's left starts.</li>
- <li><b>Turns:</b> play goes clockwise: you, Octavia, Shelly, Pinch, then you again. Each player asks only one question per turn.</li>
- <li><b>Ask:</b> pick a number you already hold and ask the next player clockwise for it. You ask Octavia, and Pinch asks you. If they have any, they must hand over all of them. Then the next player plays.</li>
+ <li><b>Deal:</b> you play against one, two or three opponents, picked at random. Everyone gets 5 cards, and the rest make the draw pile. The player to the dealer's left starts.</li>
+ <li><b>Turns:</b> play goes clockwise around the table: you, then your opponents from left to right, then you again. Each player asks only one question per turn.</li>
+ <li><b>Ask:</b> pick a number you already hold and ask the next player clockwise for it. You ask the opponent on the left, and the one on the right asks you. If they have any, they must hand over all of them. Then the next player plays.</li>
  <li><b>Go Fish:</b> if they have none, the asker draws the top card and keeps it. If it is the number asked for, they show it to everyone and draw one more card, again and again while they keep fishing that number. Then the next player plays.</li>
  <li><b>Sets:</b> four of a number go face down on the table at once.</li>
  <li><b>Out of cards:</b> draw one new card. If the draw pile is empty, you are out, and turns and questions skip you.</li>
@@ -42,7 +42,10 @@
  <div id="kinds"></div>
  <form method="dialog"><button class="go">Back to the game</button></form></dialog>
 <dialog id="dMoves"><h2>Moves so far</h2><ol id="moves" reversed></ol><form method="dialog"><button class="go">Back to the game</button></form></dialog>
-<dialog id="dNew"><h2>Start a new game?</h2><p>The game you are playing will be lost.</p><form method="dialog" class="acts"><button class="go" value="yes">New game</button><button class="go soft">Keep playing</button></form></dialog>
+<dialog id="dNew"><h2>How many opponents?</h2><p>Octavia, Shelly and Pinch all want to play. Who joins you is a surprise.</p>
+ <form method="dialog"><div id="many"><button value="1"><b>1</b>opponent</button><button value="2"><b>2</b>opponents</button><button value="3"><b>3</b>opponents</button></div>
+ <p id="lose">Choosing a number starts a new game, and the one you are playing will be lost.</p>
+ <button class="go soft" id="keep" value="">Keep playing</button></form></dialog>
 
 <script type="module" src="game.js"></script>
 </body>

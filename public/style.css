@@ -14,7 +14,8 @@ header button{min-height:44px;padding:0 12px;border-radius:22px}
 header button:hover{background:#ffffff66}header button:disabled{opacity:.5;cursor:default;background:none}
 
 /* opponents */
-#foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:4px}
+#foes{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,344px));justify-content:center;gap:8px;padding-top:4px}
+.foe[hidden]{display:none}
 .foe{display:grid;justify-items:center;padding:6px 4px 8px;border-radius:24px;border:4px solid transparent;transition:transform .2s,background .2s}
 .foe .av{width:clamp(76px,13vw,122px);aspect-ratio:6/5;display:block;pointer-events:none;
  /* JPEG has no transparency, so each player has a second black-and-white JPEG that cuts out the shape */
@@ -80,6 +81,13 @@ dialog{border:0;border-radius:28px;padding:24px;width:min(560px,calc(100% - 32px
 dialog::backdrop{background:#06323fa6}
 dialog h2{font-size:30px}
 dialog li{margin-block:6px}dialog ul,dialog ol{padding-left:22px}
+/* choosing the opponents */
+#many{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#many button{display:grid;justify-items:center;gap:4px;padding:16px 4px;border-radius:20px;background:var(--sun)}
+#many button:hover{background:var(--coral)}
+#many b{font:400 64px/1 "Lilita One",Nunito,sans-serif}
+#keep{margin-top:16px}#keep[hidden]{display:none}#lose{margin-bottom:0}
+
 /* the Cards window */
 #dCards{width:min(680px,calc(100% - 32px))}
 #dCards p{margin:6px 0 10px}

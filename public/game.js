@@ -14,22 +14,27 @@ const ready=[CARDS+'back.jpg',...Array.from({length:40},(_,id)=>file(id))].map(s
 const fan=ids=>`<div class="fan" aria-hidden="true">${ids.map((id,i)=>card(id,`--i:${i-(ids.length-1)/2}`)).join('')}</div>`;
 const four=r=>[0,1,2,3].map(c=>(r-1)*4+c);
 /* Seats run clockwise from you at the bottom: Octavia left, Shelly top, Pinch right.
-   Everyone asks the next seat, and the turn passes to that same seat. */
-const START=5, after=p=>(p+1)%4;
+   Everyone asks the next seat, and the turn passes to that same seat.
+   S.in lists the seats in play: always 0, plus the one to three opponents of this game. */
+const START=5, seatAfter=(seats,p)=>[1,2,3,4].map(k=>(p+k)%4).find(q=>seats.includes(q));
+const after=p=>seatAfter(S.in,p);
 /* The other players who still hold cards, clockwise from p. */
 const others=p=>[1,2,3].map(k=>(p+k)%4).filter(q=>S.hands[q].length);
 /* S.far is 0 (the next player) except in a stuck endgame: see settle(). */
 const target=p=>{const o=others(p);return o[S.far%o.length]};
+const list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):a[0];
 const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
 /* ---------- state ---------- */
 let S, gen=0, pick=0, choosing=null, drawing=null, hurry=null, voice=false;
 try{voice=localStorage.getItem(KEY+'-voice')==='1'}catch{}
-function deal(dealer){
-  const d=[...Array(40).keys()];
-  for(let i=39;i;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+function shuffle(d){for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
+/* n opponents, drawn at random. The deal moves clockwise from game to game; in the first one, you start. */
+function deal(n,last){
+  const seats=[0,...shuffle([1,2,3]).slice(0,n).sort()],dealer=last==null?seats.at(-1):seatAfter(seats,last);
+  const d=shuffle([...Array(40).keys()]);
   const grid=()=>Array.from({length:4},()=>Array(11).fill(0));
-  S={hands:[0,1,2,3].map(()=>d.splice(0,START)),pile:d,sets:[[],[],[],[]],turn:after(dealer),dealer,know:grid(),none:grid(),log:[],far:0,misses:0,over:false,fresh:true};
+  S={in:seats,hands:[0,1,2,3].map(p=>seats.includes(p)?d.splice(0,START):[]),pile:d,sets:[[],[],[],[]],turn:seatAfter(seats,dealer),dealer,know:grid(),none:grid(),log:[],far:0,misses:0,over:false,fresh:true};
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const log=t=>S.log.unshift(t);
@@ -58,8 +63,10 @@ const wait=ms=>later(ok=>{const c=clock(ms,done);function done(){c.cancel();hurr
 /* ---------- drawing the table ---------- */
 $('#foes').innerHTML=[1,2,3].map(p=>`<div class="foe" id="p${p}"><img class="av" src="${PLAYERS+NAMES[p].toLowerCase()}.jpg" alt="" style="--mask:url(${PLAYERS+NAMES[p].toLowerCase()}-mask.jpg)"><span class="name">${NAMES[p]}</span><span class="minis"></span><span class="info"></span></div>`).join('');
 function render(){
+  $('#foes').style.setProperty('--n',S.in.length-1);
   for(const p of [1,2,3]){
     const n=S.hands[p].length,el=$('#p'+p);
+    el.hidden=!S.in.includes(p);
     el.querySelector('.minis').innerHTML=back.repeat(Math.min(n,9));
     el.querySelector('.info').textContent=`${count(n,'card')}, ${count(S.sets[p].length,'set')}`;
   }
@@ -149,7 +156,7 @@ async function book(p){
 const ended=()=>S.over=S.sets.flat().length===10;
 /* After every question: refill empty hands, then see who plays next. */
 async function settle(p,hit){
-  for(const q of [p,...[1,2,3].map(k=>(p+k)%4)])if(!S.hands[q].length&&S.pile.length){
+  for(const q of [0,1,2,3].map(k=>(p+k)%4).filter(q=>S.in.includes(q)))if(!S.hands[q].length&&S.pile.length){
     say(q,{small:`${q?NAMES[q]+' has':'You have'} no cards left`,big:'I draw a new card.',acts:next});await wait(900);
     const id=S.pile.pop();await fly([id],'pile',q,!q);S.hands[q].push(id);
     S.none[q]=S.none[q].map((v,k)=>S.sets.some(s=>s.includes(k))?1:0);
@@ -213,12 +220,11 @@ async function turn(p){
 }
 
 function finish(){
-  const top=Math.max(...S.sets.map(s=>s.length)),win=[0,1,2,3].filter(p=>S.sets[p].length===top);
-  const who=win.map(p=>NAMES[p]),list=who.length>1?who.slice(0,-1).join(', ')+' and '+who.at(-1):who[0];
-  const big=win.length>1?`${list} tie!`:win[0]?`${list} wins!`:'You win!';
+  const top=Math.max(...S.sets.map(s=>s.length)),win=S.in.filter(p=>S.sets[p].length===top);
+  const who=list(win.map(p=>NAMES[p])),big=win.length>1?`${who} tie!`:win[0]?`${who} wins!`:'You win!';
   render();
   say(win[0],{small:'All ten sets are made, so the game is over',big,tone:'yes',
-    extra:`<ul class="score">${[0,1,2,3].map(p=>`<li><span>${NAMES[p]}</span><i style="width:${S.sets[p].length/top*100}%"></i><b>${S.sets[p].length}</b></li>`).join('')}</ul>`,acts:'<button class="go" data-again>Play again</button>'});
+    extra:`<ul class="score">${S.in.map(p=>`<li><span>${NAMES[p]}</span><i style="width:${S.sets[p].length/top*100}%"></i><b>${S.sets[p].length}</b></li>`).join('')}</ul>`,acts:'<button class="go" data-again>Play again</button>'});
   save();
 }
 async function play(){
@@ -228,15 +234,17 @@ async function play(){
   if(S.over)return finish();
   if(S.fresh){
     const s=S.turn,d=S.dealer;
+    say(0,{small:S.in.length>2?'Your opponents are here':'Your opponent is here',big:`You play against ${list(S.in.slice(1).map(p=>NAMES[p]))}.`,acts:next});
+    await wait(2000);
     say(d,{small:`${d?NAMES[d]+' deals':'You deal'} five cards to each player`,big:s?`${NAMES[s]} starts.`:'You start!',acts:next});
     await wait(1700);
-    for(let p=0;p<4;p++)await book(p);
+    for(const p of S.in)await book(p);
     S.fresh=false;ended();
   }
   while(!S.over){save();render();await turn(S.turn)}
   finish();
 }
-const fresh=()=>{deal(S?after(S.dealer):3);save();play()};
+const fresh=n=>{deal(n,S?.dealer);save();play()};
 
 /* ---------- controls ---------- */
 $('#hand').onclick=e=>{const g=e.target.closest('.grp');if(g&&choosing){pick=+g.dataset.r;compose(true)}};
@@ -246,17 +254,15 @@ $('#say').onclick=e=>{
   if('ok' in b.dataset){const f=okd;okd=null;f?.()}
   if('ask' in b.dataset&&choosing&&pick){const f=choosing;choosing=null;f(pick)}
   if('draw' in b.dataset)draw();
-  if('again' in b.dataset)fresh();
+  if('again' in b.dataset)choose();
 };
 const draw=()=>{const f=drawing;drawing=null;f?.()};
 $('#pile').onclick=draw;
 /* The game stands still behind any open window: pause, rules, cards, moves or new game. */
 const open=id=>{if(!document.querySelector('dialog[open]')){hold(true);$(id).showModal()}};
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>hold(false));
-const keepPause=on=>{try{on?localStorage.setItem(KEY+'-paused','1'):localStorage.removeItem(KEY+'-paused')}catch{}};
-const pause=()=>{if(!S.over){keepPause(true);open('#dPause')}};
+const pause=()=>{if(S&&!S.over)open('#dPause')};
 $('#bPause').onclick=pause;
-$('#dPause').addEventListener('close',()=>keepPause(false));
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat&&!document.querySelector('dialog[open]')){e.preventDefault();pause()}});
 $('#bRules').onclick=()=>open('#dRules');
 /* Cards: all ten animals, and the four colors of the one tapped. */
@@ -269,8 +275,17 @@ colors(1);
 $('#kinds').onclick=e=>{const k=e.target.closest('.kind');if(k)colors(+k.dataset.r)};
 $('#bCards').onclick=()=>open('#dCards');
 $('#bMoves').onclick=()=>{$('#moves').innerHTML=S.log.map(t=>`<li>${t}</li>`).join('')||'<li>No moves yet</li>';open('#dMoves')};
-$('#bNew').onclick=()=>S.over?fresh():open('#dNew');
-$('#dNew').addEventListener('close',e=>{if(e.target.returnValue==='yes')fresh();e.target.returnValue=''});
+/* The popup that picks how many opponents. It opens when the app starts and for every new game.
+   With a game already on the table, closing it carries on with that game. */
+function choose(){
+  const keep=$('#keep');
+  keep.hidden=!S;keep.autofocus=!!S;
+  keep.textContent=S?.over?'Back to the result':'Keep playing';
+  $('#lose').hidden=!S||S.over;
+  open('#dNew');
+}
+$('#bNew').onclick=choose;
+$('#dNew').addEventListener('close',e=>{const n=+e.target.returnValue;e.target.returnValue='';if(n)fresh(n);else if(!S)choose()});
 const vb=()=>{$('#bVoice').textContent=voice?'Voice on':'Voice off';$('#bVoice').setAttribute('aria-pressed',voice)};vb();
 if(!self.speechSynthesis)$('#bVoice').hidden=true;
 $('#bVoice').onclick=()=>{voice=!voice;vb();try{localStorage.setItem(KEY+'-voice',voice?'1':'0')}catch{}if(voice)speak(0,'Do you have any sevens?');else self.speechSynthesis?.cancel()};
@@ -280,7 +295,6 @@ const good=s=>s&&Array.isArray(s.hands)&&s.hands.length===4&&Array.isArray(s.pil
 let saved=null;
 try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
 /* A game that ended under the older, shorter rules is not worth reopening. */
-if(good(saved)&&!(saved.over&&saved.sets.flat().length<10)){S={far:0,misses:0,...saved};play()}else fresh();
-/* Reloading a paused game keeps it paused. */
-try{if(localStorage.getItem(KEY+'-paused'))pause()}catch{}
+if(good(saved)&&!(saved.over&&saved.sets.flat().length<10)){S={far:0,misses:0,in:[0,1,2,3],...saved};play()}
+choose();
 document.fonts?.ready.then(()=>tail());
