@@ -16,7 +16,9 @@ const four=r=>[0,1,2,3].map(c=>(r-1)*4+c);
 /* Seats run clockwise from you at the bottom: Octavia left, Shelly top, Pinch right.
    Everyone asks the next seat, and the turn passes to that same seat.
    S.in lists the seats in play: always 0, plus the one to three opponents of this game. */
-const START=5, seatAfter=(seats,p)=>[1,2,3,4].map(k=>(p+k)%4).find(q=>seats.includes(q));
+/* Two players start with seven cards each, three or four players with five. */
+const start=seats=>seats.length===2?7:5;
+const seatAfter=(seats,p)=>[1,2,3,4].map(k=>(p+k)%4).find(q=>seats.includes(q));
 const after=p=>seatAfter(S.in,p);
 /* The other players who still hold cards, clockwise from p. */
 const others=p=>[1,2,3].map(k=>(p+k)%4).filter(q=>S.hands[q].length);
@@ -34,7 +36,7 @@ function deal(n,last){
   const seats=[0,...shuffle([1,2,3]).slice(0,n).sort()],dealer=last==null?seats.at(-1):seatAfter(seats,last);
   const d=shuffle([...Array(40).keys()]);
   const grid=()=>Array.from({length:4},()=>Array(11).fill(0));
-  S={in:seats,hands:[0,1,2,3].map(p=>seats.includes(p)?d.splice(0,START):[]),pile:d,sets:[[],[],[],[]],turn:seatAfter(seats,dealer),dealer,know:grid(),none:grid(),log:[],far:0,misses:0,over:false,fresh:true};
+  S={in:seats,hands:[0,1,2,3].map(p=>seats.includes(p)?d.splice(0,start(seats)):[]),pile:d,sets:[[],[],[],[]],turn:seatAfter(seats,dealer),dealer,know:grid(),none:grid(),log:[],far:0,misses:0,over:false,fresh:true};
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const log=t=>S.log.unshift(t);
@@ -236,7 +238,7 @@ async function play(){
     const s=S.turn,d=S.dealer;
     say(0,{small:S.in.length>2?'Your opponents are here':'Your opponent is here',big:`You play against ${list(S.in.slice(1).map(p=>NAMES[p]))}.`,acts:next});
     await wait(2000);
-    say(d,{small:`${d?NAMES[d]+' deals':'You deal'} five cards to each player`,big:s?`${NAMES[s]} starts.`:'You start!',acts:next});
+    say(d,{small:`${d?NAMES[d]+' deals':'You deal'} ${ONE[start(S.in)]} cards to each player`,big:s?`${NAMES[s]} starts.`:'You start!',acts:next});
     await wait(1700);
     for(const p of S.in)await book(p);
     S.fresh=false;ended();

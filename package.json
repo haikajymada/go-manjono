@@ -1,6 +1,6 @@
 {
   "name": "go-manjono",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "An undersea Go Manjono card game against one to three computer players.",
   "type": "module",
   "private": true,
